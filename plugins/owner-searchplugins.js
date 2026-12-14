@@ -1,38 +1,27 @@
-/**
- * Plugin: Local Plugin Searcher (SC Finder) v1.0 🔍
- * Fitur: Mencari nama file plugin, command terdaftar, atau kategori di dalam Source Code secara lokal.
- * Tanpa API luar, sangat cepat, dan informatif.
- */
-
-/* STREAMING_CHUNK:Initializing dependencies and settings... */
 const fs = require('fs');
 const path = require('path');
 
 module.exports = {
-  command: ['splugins', 'splugin',  'plugin', 'cariplugin', 'plugins'],
+  command: ['splug', 'plugin'],
   category: 'owner',
-  owner: true, // Biasanya pencarian struktur file plugin dibatasi hanya untuk Owner / Dev
+  owner: true, 
   noPrefix: false,
 
   call: async (conn, m, { text, usedPrefix, command }) => {
-    /* STREAMING_CHUNK:Validating user input query... */
     if (!text) {
-      return m.reply(`*Contoh Penggunaan:*\n${usedPrefix + command} layla\n\n_Ketik kata kunci nama file, command, atau kategori plugin yang ingin dicari!_`);
+      return m.reply(`*Contoh Penggunaan:*\n${usedPrefix + command} menu\n\n_Ketik kata kunci nama file, command, atau kategori plugin yang ingin dicari!_`);
     }
 
     const query = text.toLowerCase().trim();
     const results = [];
 
-    /* STREAMING_CHUNK:Scanning memory global plugins... */
     if (global.plugins && typeof global.plugins === 'object') {
       for (let filename in global.plugins) {
         const plugin = global.plugins[filename];
         if (!plugin) continue;
 
-        // Mendapatkan nama file saja tanpa path lengkap jika ada
         const shortFileName = path.basename(filename);
-        
-        // Ekstraksi daftar command dari plugin
+
         let commands = [];
         if (Array.isArray(plugin.command)) {
           commands = plugin.command.filter(c => typeof c === 'string');
@@ -42,8 +31,7 @@ module.exports = {
 
         const category = (plugin.category || 'unclassified').toLowerCase();
         const description = plugin.help || plugin.description || '';
-
-        // Deteksi kecocokan (Kriteria: Nama File, Nama Command, Kategori, atau Deskripsi/Help)
+        
         const matchFileName = shortFileName.toLowerCase().includes(query) || filename.toLowerCase().includes(query);
         const matchCommand = commands.some(cmd => cmd.toLowerCase().includes(query));
         const matchCategory = category.includes(query);
@@ -62,7 +50,6 @@ module.exports = {
       }
     }
 
-    /* STREAMING_CHUNK:Formatting result output response... */
     if (results.length === 0) {
       return m.reply(`❌ Tidak ditemukan plugin, file, atau command yang cocok dengan kata kunci: *"${text}"*`);
     }
@@ -84,7 +71,6 @@ module.exports = {
       
       responseText += `🏷️ *Kategori:* ${res.category}\n`;
       
-      // Menambahkan badge status plugin jika ada pembatasan khusus
       const statusBadges = [];
       if (res.ownerOnly) statusBadges.push('👑 Owner-Only');
       if (res.adminOnly) statusBadges.push('🛡️ Admin-Only');
