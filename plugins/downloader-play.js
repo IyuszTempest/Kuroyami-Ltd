@@ -185,7 +185,7 @@ module.exports = {
         : e.code === "ECONNABORTED"
           ? "API terlalu lama merespons"
           : e.message;
-      return m.reply(`❌ Gagal memutar lagu: ${reason}\n> Coba lagi sebentar lagi ya!`);
+      return m.reply(`❌ Gagal memutar lagu: ${reason}\nCoba lagi sebentar lagi ya!`);
     }
   },
 };
